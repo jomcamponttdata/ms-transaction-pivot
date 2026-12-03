@@ -1,10 +1,10 @@
-@startuml 11-sequence-transaction-service
-title transaction-service - Diagrama de secuencia
+@startuml 11-sequence-ms-transaction
+title ms-transaction - Diagrama de secuencia
 
 skinparam shadowing false
 skinparam sequenceMessageAlign center
 
-actor "Cliente / servicio\n(Postman, account-service o credit-service)" as User
+actor "Cliente / servicio\n(Postman, ms-account o ms-credit)" as User
 participant "MovementController\n(adaptador WebFlux)" as Controller
 participant "MovementApplicationService\n(casos de uso, RxJava 3)" as Service
 participant "MovementRepositoryPort + adaptador MongoDB\n(puerto RxJava; conversión Reactor en el adaptador)" as Repo
@@ -22,7 +22,7 @@ note over User, Correlation
   El filtro reutiliza el X-Correlation-ID entrante si no está vacío;
   si falta o está en blanco, genera un UUID. Todas las respuestas incluyen
   X-Correlation-ID: {id} con el mismo valor recibido o generado.
-  account-service y credit-service envían el ID propagado por sus WebClient.
+  ms-account y ms-credit envían el ID propagado por sus WebClient.
 end note
 
 == 1. Registrar movimiento (POST /api/v1/movements, interno) ==
@@ -37,7 +37,7 @@ Service --> Controller : Single<Movement>
 Controller -> Controller : RxJava3Adapter.singleToMono(...)
 Controller --> User : 201 Created + Location\nMovement\nX-Correlation-ID: {id}
 note right of User
-  Invocado por account-service o credit-service.
+  Invocado por ms-account o ms-credit.
   El cuerpo del contrato exige productId, productType,
   movementType y amount.
 end note
@@ -129,5 +129,15 @@ else existe
   Controller -> Controller : RxJava3Adapter.completableToMono(...)
   Controller --> User : 204 No Content\nX-Correlation-ID: {id}
 end
+
+
+== Parte III: persistencia y eventos ==
+
+note over Controller, DB
+  Los movimientos se guardan en MongoDB (movement_db)
+  con ReactiveMongoRepository. El modulo no llama por REST
+  a los servicios nuevos de Parte III: la comunicacion
+  con ellos es via Kafka (contratos *.v1).
+end note
 
 @enduml
