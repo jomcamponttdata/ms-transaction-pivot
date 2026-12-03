@@ -1,5 +1,5 @@
-@startuml 07-class-transaction-service
-title transaction-service - Diagrama de clases (hexagonal)
+@startuml 07-class-ms-transaction
+title ms-transaction - Diagrama de clases (hexagonal)
 
 skinparam classAttributeIconSize 0
 skinparam shadowing false
